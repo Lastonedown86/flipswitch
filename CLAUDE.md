@@ -4,7 +4,7 @@
 
 FlipSwitch is a Salesforce Progressive Delivery Feature Flag Framework. It brings feature flags, percentage rollouts, user targeting, multi-variant experiments, and emergency disable to Apex, LWC, and Flows. Distributed as an unlocked package via GitHub (MIT license, same model as NebulaLogger).
 
-**Current status**: Planning phase — only `plan.md` (the full technical specification) exists. No code has been implemented yet.
+**Current status**: v1.2 is implemented. Source lives in `flipswitch/core` (the package directory). The original spec is in `docs/design/plan.md`.
 
 ## Technology Stack
 
@@ -18,7 +18,7 @@ FlipSwitch is a Salesforce Progressive Delivery Feature Flag Framework. It bring
 - **Platform Cache** — org-level and session-level caching
 - **SFDX / Salesforce CLI** — project structure and package management
 
-## Planned Project Structure
+## Project Structure (as originally planned; source now lives in `flipswitch/core/main/default/`)
 
 ```
 sfdx-project.json
@@ -162,7 +162,7 @@ sf project deploy start --target-org flipswitch-dev
 sf apex run test --target-org flipswitch-dev --code-coverage --result-format human
 
 # Create package version
-sf package version create -p FlipSwitch -d force-app -x --wait 20
+sf package version create -p FlipSwitch -x --wait 20
 
 # Install package
 sf package install --wait 20 --security-type AdminsOnly --package <PACKAGE_VERSION_ID>
@@ -171,7 +171,7 @@ sf package install --wait 20 --security-type AdminsOnly --package <PACKAGE_VERSI
 ## Testing Requirements
 
 - **Target**: 90%+ Apex code coverage
-- **Test classes**: one per core class, located in `force-app/main/default/classes/tests/`
+- **Test classes**: one per core class, located in `flipswitch/core/main/default/classes/tests/`
 - **Coverage areas**:
   - Boolean flag evaluation (enabled/disabled)
   - Multi-variant evaluation with weight distribution
@@ -196,7 +196,7 @@ sf package install --wait 20 --security-type AdminsOnly --package <PACKAGE_VERSI
 
 ## Key Reference
 
-- `plan.md` — the comprehensive technical specification (source of truth for all architecture and design decisions)
+- `docs/design/plan.md` — the comprehensive technical specification (source of truth for all architecture and design decisions)
 
 ## Dependencies
 

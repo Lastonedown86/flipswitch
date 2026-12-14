@@ -60,7 +60,7 @@ sf apex run --target-org flipswitch-dev \
 sf package create \
   --name FlipSwitch \
   --package-type Unlocked \
-  --path force-app \
+  --path flipswitch/core \
   --target-dev-hub devhub
 
 # Create and validate a version

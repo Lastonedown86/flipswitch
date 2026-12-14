@@ -1,3 +1,0 @@
-feat(v1.2): add hygiene fields to CMDT/Metric, add FlipSwitch_Hygiene_Alert notification type
-
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
