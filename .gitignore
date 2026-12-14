@@ -23,3 +23,9 @@ Thumbs.db
 .idea/
 *.swp
 .claude/settings.local.json
+
+# Local deploy output and scratch files
+deploy_result.json
+.commitmsg_*.txt
+*probe*.json
+*probe*.apex

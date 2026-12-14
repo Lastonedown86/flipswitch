@@ -3,7 +3,7 @@
 Flags are defined in `FlipSwitch_Flag__mdt`. Deploy them via CI/CD alongside the code that checks them so the flag and its implementation always ship together.
 
 ```xml
-<!-- force-app/main/default/customMetadata/FlipSwitch_Flag.NEW_CHECKOUT.md-meta.xml -->
+<!-- flipswitch/core/main/default/customMetadata/FlipSwitch_Flag.NEW_CHECKOUT.md-meta.xml -->
 <CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                 xmlns:xsd="http://www.w3.org/2001/XMLSchema">

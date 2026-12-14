@@ -14,6 +14,7 @@ FlipSwitch is an open-source, unlocked-package feature flag framework for Salesf
 ## Table of Contents
 
 - [Why FlipSwitch?](#why-flipswitch)
+- [How FlipSwitch compares](#how-flipswitch-compares)
 - [Features](#features)
 - [Install](#install)
 - [Quick Start](#quick-start)
@@ -36,6 +37,24 @@ FlipSwitch is an open-source, unlocked-package feature flag framework for Salesf
 
 ---
 
+## How FlipSwitch compares
+
+| | Custom Permissions / CMDT switches | Hosted flag services (LaunchDarkly, Harness) | **FlipSwitch** |
+|---|---|---|---|
+| Runs 100% on-platform | Yes | No — needs an external account and sync | **Yes** |
+| Cost | Free | Paid subscription | **Free, MIT** |
+| On/off per user, profile, permission set | Partly (via permission sets) | Yes | **Yes** |
+| Percentage rollouts | No | Yes | **Yes** (deterministic SHA-256) |
+| A/B/n variants | No | Yes | **Yes** |
+| Kill switch without a deployment | No | Yes | **Yes** |
+| Flow and LWC support | Yes (`$Permission`, `@salesforce/customPermission`) | Varies | **Yes** |
+| Admin UI with evaluation logs and analytics | No | Yes (outside Salesforce) | **Yes, inside Salesforce** |
+| Stale-flag cleanup | No | Varies | **Yes** (expiration + hygiene jobs) |
+
+Custom Permissions are the right tool for a plain on/off switch. Reach for FlipSwitch when you need gradual rollouts, experiments, or an emergency kill switch without paying for an external service.
+
+---
+
 ## Features
 
 | Feature | Notes |
@@ -55,12 +74,33 @@ FlipSwitch is an open-source, unlocked-package feature flag framework for Salesf
 | **Callable adapter** | `System.Callable` for zero-dependency usage from managed packages |
 | **Circuit breaker** | Evaluation errors always return a safe default — never throws to the caller |
 | **QA overrides** | Force all flags on/off per user via Hierarchy Custom Setting |
+| **Flag hygiene alerts** | Scheduled job sends a custom notification for flags not evaluated in N days and for variant weights that don't sum to 100 |
+| **Inventory flags** | Limited-capacity flags (e.g. first 50 beta users) that close automatically when claims reach capacity |
 
 ---
 
 ## Install
 
-### Salesforce CLI (recommended)
+### From source (works today)
+
+Requires the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) and an org you're signed in to (a scratch org, sandbox or Developer Edition org).
+
+```bash
+git clone https://github.com/Lastonedown86/flipswitch.git
+cd flipswitch
+sf project deploy start --source-dir flipswitch/core --target-org <alias>
+sf org assign permset --name FlipSwitch_Admin --target-org <alias>
+```
+
+Then follow [Post-Install Setup](https://github.com/Lastonedown86/flipswitch/wiki/Post-Install-Setup).
+
+> **Name clash?** FlipSwitch has no namespace. If your org already has a class named `FeatureFlag` (or similar), the deploy will fail on that class — rename yours or fork FlipSwitch and rename its classes.
+
+### Unlocked package
+
+Package version IDs are published on the [Releases](https://github.com/Lastonedown86/flipswitch/releases) page once a version is promoted. With a version ID:
+
+#### Salesforce CLI
 
 ```bash
 sf package install \
@@ -69,19 +109,17 @@ sf package install \
   --package <PACKAGE_VERSION_ID>
 ```
 
-### Browser — Sandbox
+#### Browser — Sandbox
 
 ```
 https://<your-sandbox>.sandbox.my.salesforce.com/packaging/installPackage.apexp?p0=<PACKAGE_VERSION_ID>
 ```
 
-### Browser — Production
+#### Browser — Production
 
 ```
 https://<your-org>.my.salesforce.com/packaging/installPackage.apexp?p0=<PACKAGE_VERSION_ID>
 ```
-
-> Package version IDs are listed on the [Releases](https://github.com/Lastonedown86/flipswitch/releases) page.
 
 ---
 
@@ -157,7 +195,7 @@ Full documentation is available in the **[Wiki](https://github.com/Lastonedown86
 2. Create a feature branch: `git checkout -b feature/my-change`
 3. Make changes against a scratch org
 4. Ensure `npm test` and `sf apex run test` both pass at 90%+ coverage
-5. Open a pull request — CI runs lint, Jest, Apex tests, and a package version create automatically
+5. Open a pull request — CI runs lint and Jest on every PR; Apex tests and a package version build also run when the repository has a Salesforce org sign-in saved
 
 Please open an issue before starting large changes so we can discuss the approach first.
 
