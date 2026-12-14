@@ -95,9 +95,37 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
 
   # ─── Stage 3: Apex Validation (Developer Org) ─────────────────────────────
+  # The org jobs need the SF_AUTH_URL secret. Without it they are skipped, and
+  # the run shows a warning and a summary note saying the Apex tests did not run.
+  org-check:
+    name: 'Check for Salesforce org sign-in'
+    runs-on: ubuntu-latest
+    outputs:
+      has-org: ${{ steps.check.outputs.has-org }}
+    steps:
+      - name: 'Look for SF_AUTH_URL'
+        id: check
+        env:
+          SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
+        run: |
+          if [ -n "$SF_AUTH_URL" ]; then
+            echo "has-org=true" >> "$GITHUB_OUTPUT"
+            echo "SF_AUTH_URL is set; Apex validation will run."
+          else
+            echo "has-org=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Apex tests skipped::No SF_AUTH_URL secret is saved, so Apex validation and packaging were skipped. Add the secret to run them."
+            {
+              echo "### Apex tests skipped"
+              echo ""
+              echo "No \`SF_AUTH_URL\` secret is saved for this repository, so the Apex deploy validation, Apex tests and package version jobs did not run."
+              echo "Lint, Prettier and LWC Jest tests ran as usual. Add the secret to turn the org jobs back on."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   apex-validation:
     name: 'Validate Apex in Dev Org'
-    needs: [code-quality]
+    needs: [code-quality, org-check]
+    if: needs.org-check.outputs.has-org == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout source code'
@@ -136,8 +164,8 @@ jobs:
   # ─── Stage 4: Create Package Version (main only) ───────────────────────────
   create-package-version:
     name: 'Create Package Version'
-    needs: [lwc-tests, apex-validation]
-    if: github.ref == 'refs/heads/main'
+    needs: [lwc-tests, apex-validation, org-check]
+    if: github.ref == 'refs/heads/main' && needs.org-check.outputs.has-org == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout source code'
